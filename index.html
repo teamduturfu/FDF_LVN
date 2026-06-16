@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planning de garde - CIS Louvain</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-header">
+  <i class="ti ti-flame" style="font-size:18px;color:#ef4444"></i>
+  <h1>Planning de garde - CIS Louvain</h1>
+  <span class="hinfo" id="hinfo">Aucune garde générée</span>
+</div>
+<div class="app">
+<div class="tabs">
+  <div class="tab active" onclick="showTab('agents')"><i class="ti ti-users"></i> Personnel</div>
+  <div class="tab" onclick="showTab('engins')"><i class="ti ti-truck"></i> Engins</div>
+  <div class="tab" onclick="showTab('config')"><i class="ti ti-settings"></i> Configuration</div>
+  <div class="tab" onclick="showTab('planning')"><i class="ti ti-calendar"></i> Planning</div>
+  <div class="tab" onclick="showTab('print')"><i class="ti ti-printer"></i> Export</div>
+</div>
+
+<!-- AGENTS -->
+<div id="panel-agents" class="panel active">
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num" id="st-tot">0</div><div class="stat-lbl">agents</div></div>
+    <div class="stat"><div class="stat-num" id="st-1">0</div><div class="stat-lbl">6<sup>e</sup> 1</div></div>
+    <div class="stat"><div class="stat-num" id="st-2">0</div><div class="stat-lbl">6<sup>e</sup> 2</div></div>
+    <div class="stat"><div class="stat-num" id="st-3">0</div><div class="stat-lbl">6<sup>e</sup> 3</div></div>
+    <div class="stat"><div class="stat-num" id="st-4">0</div><div class="stat-lbl">6<sup>e</sup> 4</div></div>
+    <div class="stat"><div class="stat-num" id="st-5">0</div><div class="stat-lbl">6<sup>e</sup> 5</div></div>
+    <div class="stat"><div class="stat-num" id="st-6">0</div><div class="stat-lbl">6<sup>e</sup> 6</div></div>
+    <div class="stat"><div class="stat-num" id="st-heli">0</div><div class="stat-lbl">HELI</div></div>
+  </div>
+  <div class="sec">Ajouter un agent</div>
+  <div class="fr">
+    <div class="fg" style="max-width:200px"><label>Nom</label><input type="text" id="inp-nom" placeholder="ex: MT PIERRE"></div>
+    <div class="fg" style="max-width:120px"><label>Sixième</label>
+      <select id="inp-six">
+        <option value="1">Sixième 1</option><option value="2">Sixième 2</option>
+        <option value="3">Sixième 3</option><option value="4">Sixième 4</option>
+        <option value="5">Sixième 5</option><option value="6">Sixième 6</option>
+      </select>
+    </div>
+    <div class="fg"><label>Compétences spécifiques</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:4px 0">
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:4px 8px;border:1px solid #ddd;border-radius:6px">
+          <input type="checkbox" id="ck-heli" style="width:auto;accent-color:#7c3aed"> <span class="badge bheli">HELI *</span></label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;padding:4px 8px;border:1px solid #ddd;border-radius:6px">
+          <input type="checkbox" id="ck-heli2" style="width:auto;accent-color:#7c3aed"> <span class="badge bheli2">HELI2 **</span></label>
+
+      </div>
+    </div>
+    <div class="fg" style="max-width:130px"><label>Niveau d'emploi</label>
+      <select id="inp-niv">
+        <option value="1">Niveau 1</option>
+        <option value="2">Niveau 2</option>
+        <option value="3">Niveau 3</option>
+        <option value="4">Niveau 4</option>
+      </select>
+    </div>
+    <div class="fg" style="justify-content:flex-end;max-width:210px">
+      <button class="btn blue" onclick="openPrioModal()"><i class="ti ti-plus"></i> Ajouter avec priorités</button>
+    </div>
+    <div class="fg" style="justify-content:flex-end;max-width:180px">
+      <label class="btn" style="cursor:pointer;display:flex;align-items:center;gap:6px">
+        <i class="ti ti-upload"></i> Importer CSV/XLSX
+        <input type="file" id="inp-import" accept=".csv,.xlsx" style="display:none" onchange="importFile(this)">
+      </label>
+    </div>
+    <div class="fg" style="justify-content:flex-end;max-width:180px">
+      <button class="btn" onclick="exportAgentsXLSX()"><i class="ti ti-download"></i> Exporter XLSX</button>
+    </div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Nom</th><th>Sixième</th><th>Position aujourd'hui</th><th>Niveau</th><th>Comp.</th><th>P1</th><th>P2</th><th></th><th></th></tr></thead>
+      <tbody id="agents-tbody"></tbody>
+  <div id="imp-msg" style="margin-top:8px"></div>
+    </table>
+  </div>
+</div>
+
+<!-- ENGINS -->
+<div id="panel-engins" class="panel">
+  <div class="msg info"><i class="ti ti-info-circle"></i>
+    Cliquez sur un engin pour le configurer. Les pastilles bleues indiquent les niveaux d'armement où l'engin est actif (Base · Sig · Fort · TF).
+    <strong>Pos. forcée</strong> = position de service obligatoire pour tenir un poste spécifique (ex: C/MEA doit être en S1).
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="btn blue" onclick="openEnginModal(-1)"><i class="ti ti-plus"></i> Ajouter un engin</button>
+  </div>
+  <div class="engin-list" id="engin-list"></div>
+</div>
+
+<!-- CONFIG -->
+<div id="panel-config" class="panel">
+  <div class="sec">Cycle des sixièmes</div>
+  <div class="msg info">
+    <i class="ti ti-info-circle"></i> Cycle fixe de 6 jours : <strong>S1 → J2 (repos) → S2 → J4 → J5 (repos) → J6 (repos)</strong>.
+    Renseignez une date de référence et la position de chaque sixième ce jour-là. Le calcul est automatique pour toute date.
+  </div>
+  <div class="fr" style="margin-bottom:14px">
+    <div class="fg" style="max-width:200px"><label>Date de référence</label><input type="date" id="ref-date"></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn primary" onclick="saveCycle()"><i class="ti ti-check"></i> Enregistrer</button></div>
+  </div>
+  <div class="six-grid" id="six-grid"></div>
+
+  <div class="sec">Règles d'affectation par engin</div>
+  <div class="msg info"><i class="ti ti-info-circle"></i> Définissez pour chaque engin la règle de position (S1/S2/J4). Les conflits apparaissent en rouge dans le planning.</div>
+  <div class="tw"><div id="regles-engins"></div></div>
+
+  <div class="sec">Priorité d'armement entre engins</div>
+  <div class="msg info"><i class="ti ti-info-circle"></i> Les engins listés ici réclament leurs agents en premier (dans l'ordre indiqué), et un agent déjà affecté à un engin de la liste ne peut jamais être pris pour un engin classé après lui — ni pour un engin non listé.</div>
+  <div class="tw"><div id="priority-engins-config"></div></div>
+
+  <div class="sec">Priorités par niveau d'emploi</div>
+  <div class="msg info"><i class="ti ti-info-circle"></i> Définissez les priorités par défaut appliquées à la création d'un agent selon son niveau. P4 = interdit sur ce poste.</div>
+  <div class="tw"><div id="niv-prios-config" style="max-height:400px;overflow-y:auto"></div></div>
+
+  <div class="sec">Sauvegarde / Restauration</div>
+  <div class="msg info"><i class="ti ti-info-circle"></i> Exportez l'ensemble de la configuration (agents, postes, cycle, règles) dans un fichier JSON. Importez-le pour tout restaurer.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn primary" onclick="exportSauvegarde()"><i class="ti ti-download"></i> Exporter la sauvegarde</button>
+    <label class="btn" style="cursor:pointer;display:flex;align-items:center;gap:6px">
+      <i class="ti ti-upload"></i> Importer une sauvegarde
+      <input type="file" id="inp-sauvegarde" accept=".json" style="display:none" onchange="importSauvegarde(this)">
+    </label>
+  </div>
+</div>
+
+<!-- PLANNING -->
+<div id="panel-planning" class="panel">
+  <div class="ptoolbar">
+    <div class="fg" style="max-width:160px"><label>Date de la garde</label>
+      <input type="date" id="inp-date" onchange="onDateChange()">
+    </div>
+    <div class="fg" style="max-width:340px"><label>Sixièmes en service</label>
+      <div class="pos-chips" id="pos-chips"><span style="color:#aaa;font-size:12px">Configurez le cycle d'abord</span></div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:flex-end">
+      <button class="btn blue" onclick="generate()"><i class="ti ti-refresh"></i> Générer</button>
+      <button class="btn" onclick="relancer()"><i class="ti ti-shuffle"></i> Relancer</button>
+      <label class="btn" style="cursor:pointer;display:flex;align-items:center;gap:5px" title="Importer un planning depuis Excel">
+        <i class="ti ti-file-import"></i> Import planning
+        <input type="file" id="inp-planning-import" accept=".xlsx,.csv" style="display:none" onchange="importPlanning(this)">
+      </label>
+      <button class="btn" onclick="importRapide()" title="Importe automatiquement postes_a_importer.xlsx situé dans le dossier de l'application">
+        <i class="ti ti-bolt"></i> Import rapide
+      </button>
+    </div>
+  </div>
+  <!-- Sous-onglets armement dans Planning -->
+  <div style="display:flex;gap:0;border-bottom:1px solid #ddd;margin-bottom:0">
+    <button class="ltab active" id="ptab-base"     onclick="switchPlanArm('base')"    >Base</button>
+    <button class="ltab"        id="ptab-sig"      onclick="switchPlanArm('sig')"     >Significatif</button>
+    <button class="ltab"        id="ptab-fort"     onclick="switchPlanArm('fort')"    >Fort</button>
+    <button class="ltab"        id="ptab-tresfort" onclick="switchPlanArm('tresfort')">Très fort</button>
+  </div>
+  <div style="border:1px solid #ddd;border-top:none;border-radius:0 0 9px 9px;padding:14px;background:#fff;margin-bottom:14px">
+    <div id="pmsg"></div>
+    <div id="present-section"></div>
+    <div id="planning-grid" class="planning-grid"></div>
+    <div id="dispo-section"></div>
+  </div>
+</div>
+
+<!-- EXPORT -->
+<div id="panel-print" class="panel">
+  <div class="fr" style="margin-bottom:14px;align-items:center;flex-wrap:wrap;gap:8px">
+    <div style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn" onclick="exportCSV()"><i class="ti ti-download"></i> CSV</button>
+      <button class="btn primary" onclick="printPDF()"><i class="ti ti-file-type-pdf"></i> Export PDF</button>
+    </div>
+  </div>
+  <!-- Vue impression 4 colonnes -->
+  <div id="print-preview" style="margin-top:16px"></div>
+</div>
+</div>
+
+<!-- MODAL PRIORITES -->
+<div id="modal-prio" class="mover">
+  <div class="mbox">
+    <div class="mhead">
+      <span style="font-weight:600;font-size:15px">Priorités d'affectation — <span id="mpnom"></span></span>
+      <button class="btn sm" onclick="closeModal('modal-prio')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="msg info">P1 = prioritaire · P2 = secondaire · P3 = si besoin. Le niveau d'emploi détermine les postes accessibles automatiquement.</div>
+    <table style="width:100%;font-size:13px">
+      <thead><tr><th>Engin</th><th>Poste</th><th style="text-align:center;width:50px">P1</th><th style="text-align:center;width:50px">P2</th><th style="text-align:center;width:50px">P3</th><th style="width:40px"></th></tr></thead>
+      <tbody id="mpbody"></tbody>
+    </table>
+    <div style="margin-top:14px;text-align:right"><button class="btn primary" onclick="saveAgent()"><i class="ti ti-check"></i> Enregistrer l'agent</button></div>
+  </div>
+</div>
+
+<!-- MODAL EDITION AGENT -->
+<div id="modal-edit" class="mover">
+  <div class="mbox">
+    <div class="mhead">
+      <span style="font-weight:600;font-size:15px">Modifier — <span id="edit-nom-label"></span></span>
+      <button class="btn sm" onclick="closeModal('modal-edit')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="fr" style="margin-bottom:10px">
+      <div class="fg" style="max-width:200px"><label>Nom</label><input type="text" id="edit-nom"></div>
+      <div class="fg" style="max-width:120px"><label>Sixième</label>
+        <select id="edit-six">
+          <option value="1">Sixième 1</option><option value="2">Sixième 2</option>
+          <option value="3">Sixième 3</option><option value="4">Sixième 4</option>
+          <option value="5">Sixième 5</option><option value="6">Sixième 6</option>
+        </select>
+      </div>
+      <div class="fg" style="max-width:130px"><label>Niveau d'emploi</label>
+        <select id="edit-niv" onchange="renderEditQuals()">
+          <option value="1">Niveau 1</option>
+          <option value="2">Niveau 2</option>
+          <option value="3">Niveau 3</option>
+          <option value="4">Niveau 4</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Compétences spécifiques</label>
+      <div id="edit-quals" style="display:flex;flex-wrap:wrap;gap:6px;padding:4px 0"></div>
+    </div>
+    <div class="msg info">P1 = prioritaire · P2 = secondaire · P3 = si besoin. Le niveau d'emploi détermine les postes accessibles automatiquement.</div>
+    <table style="width:100%;font-size:13px">
+      <thead><tr><th>Engin</th><th>Poste</th><th style="text-align:center;width:50px">P1</th><th style="text-align:center;width:50px">P2</th><th style="text-align:center;width:50px">P3</th><th style="width:40px"></th></tr></thead>
+      <tbody id="edit-prios-body"></tbody>
+    </table>
+    <div style="margin-top:14px;display:flex;justify-content:space-between">
+      <button class="btn danger" onclick="deleteAgent()"><i class="ti ti-trash"></i> Supprimer l'agent</button>
+      <button class="btn primary" onclick="saveEditAgent()"><i class="ti ti-check"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITION ENGIN -->
+<div id="modal-engin" class="mover">
+  <div class="mbox">
+    <div class="mhead">
+      <span style="font-weight:600;font-size:15px" id="engin-modal-title">Engin</span>
+      <button class="btn sm" onclick="closeModal('modal-engin')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="fr" style="margin-bottom:10px">
+      <div class="fg" style="max-width:240px"><label>Nom de l'engin</label><input type="text" id="engin-nom-inp"></div>
+      <div class="fg" style="justify-content:flex-end"><button class="btn sm" onclick="addPosteToEngin()"><i class="ti ti-plus"></i> Ajouter un poste</button></div>
+    </div>
+    <div style="display:flex;gap:0;border-bottom:1px solid #ddd" id="engin-arm-tabs"></div>
+    <div id="engin-arm-content" style="padding-top:12px"></div>
+    <div style="margin-top:14px;display:flex;justify-content:space-between">
+      <button class="btn danger" id="engin-del-btn" onclick="deleteEngin()"><i class="ti ti-trash"></i> Supprimer l'engin</button>
+      <button class="btn primary" onclick="saveEngin()"><i class="ti ti-check"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>
